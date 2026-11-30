@@ -6,13 +6,13 @@ Prepared November 30, 2026 from the actual repository, saved experiments and con
 
 The application is a working research prototype with a usable interface. It is not yet a validated, general-purpose football analytics product. The next major work is reliable pitch positions and physical speed, followed by dependable ball tracking and real event recognition.
 
-Last completed engineering commit: **7280831**, November 25, 2026. It fixes tracking reconfirmation and timestamp boundaries. The repository is `https://github.com/AkobirNuraliyev11/Football_Analytics`.
+The November 30 follow-up completes the whole-window speed screening and its saved-results exporter integration. The earlier tracking milestone was `7280831`; use Git history for the new release commit. Repository: `https://github.com/AkobirNuraliyev11/Football_Analytics`.
 
-We then began a new speed-estimation check. That work remains **local and uncommitted** at this handoff. It fits a steady-motion path to every observed position in a continuous half-second window. On the existing broadcast footage it rejects 25 of the previous 58 experimental speed samples and retains 33 conditional estimates. Retaining an estimate does not prove that it is the real athlete's speed.
+The new method checks every observed position in a continuous half-second window. It rejects 25 of the earlier 58 experimental speed samples and retains 33 conditional estimates. Every exported sample is checked against the displayed player and video time; duplicate or mismatched entries fail export. This improves consistency screening, not independent physical accuracy.
 
-The local exporter was changed to use this new check, and the website's short range explanation was edited. **Those website changes were not exported, browser-verified or published.** The Sites source checkout remains at `7cee63b`. The last completed product interface is the earlier saved-results website. Do not tell a successor that the 33-sample version is already live.
+The product exporter now uses these 33 checked estimates. Browser verification passed for player filtering, seeking to 13.32 seconds and video readiness, with no captured JavaScript errors. The update is prepared for publication to the existing private Site; consult the actual deployment response for publication status rather than assuming a prepared build is live.
 
-On November 30, the Python suite was rerun against the current working tree: **270 tests passed**. That includes the unfinished motion-window code. This establishes software-test success, not physical accuracy or completed release testing. OpenCV/PyAV emitted duplicate macOS AVFoundation class warnings; the suite still exited successfully.
+**272 Python tests passed** on November 30. New coverage includes camera gaps, identity/reference changes and export player/time mismatches. OpenCV/PyAV emitted duplicate macOS AVFoundation class warnings; the suite exited successfully. The separate React frontend was not changed in this release.
 
 ## 2. What you originally wanted
 
@@ -124,7 +124,7 @@ Default settings include a 0.5-second smoothing window, 2-second minimum track d
 
 There are deliberately separate strict and experimental paths. Strict telemetry requires validated evidence and withholds unverified physical measurements. Experimental review allows conditional estimates with explicit assumptions. Missing speed means unavailable; it is not the same as a measured zero.
 
-The unfinished whole-window method fits constant velocity to all observed positions in a window. Every point must remain within its assumed localization disk. Bounds combine constraints from all sample pairs. They assume steady motion and specified pixel uncertainty; they exclude camera, calibration, scale, identity and contact errors. The method does not create missing positions, establish ground truth, output new sprint counts or prove that a player maintained constant velocity.
+The whole-window method fits constant velocity to all observed positions in a window. Every point must remain within its assumed localization disk. Bounds combine constraints from all sample pairs. They assume steady motion and specified pixel uncertainty; they exclude camera, calibration, scale, identity and contact errors. The method does not create missing positions, establish ground truth, output new sprint counts or prove that a player maintained constant velocity.
 
 ### Radar, heatmaps and events
 
@@ -163,7 +163,7 @@ We are not simply “still on Step 7.” Steps 8–10 were implemented while Ste
 | Retained-refit trial | 227 geometry; 205 camera-stable | More coverage, but not automatically better speeds |
 | Strict-window nominal continuity | Longest 0.40 s baseline, 0.48 s retained-refit | Still below the 0.50-second window; no mature speeds |
 | Optional uncertainty-compatible displacement | 58 conditional speeds; longest fragment 1.44 s | Allows jumps compatible with assumed pixel bounds, not validated motion |
-| Unfinished whole-window check | 33 accepted / 25 rejected out of those 58 | Better consistency screening; real speed still unverified |
+| Whole-window check | 33 accepted / 25 rejected out of those 58 | Better consistency screening; real speed still unverified |
 | Same check with retained-refit geometry | 22 accepted / 29 rejected out of 51 | Shows why more pitch frames were not promoted as a speed improvement |
 | Saved tactical output | 55 radar samples, 11 heatmaps, about 0.65% person-observation coverage | Sparse observed positions; no full-field coverage claim |
 
@@ -197,7 +197,7 @@ Python 3.11+ is the declared runtime. The current Mac environment uses Python 3.
 | `overhead_calibration.py`, `penalty_geometry.py` | Other view-specific geometry approaches |
 | `feet.py`, `foot_review.py`, `position_sensitivity.py` | Pose trials and localization uncertainty |
 | `telemetry.py`, `telemetry_io.py` | Strict/experimental measurement engines |
-| `motion_window.py`, `motion_review.py` | Unfinished whole-window speed screening |
+| `motion_window.py`, `motion_review.py` | Whole-window speed screening |
 | `tactical.py`, `tactical_io.py`, `tactical_render.py` | Radar/occupancy/heatmaps |
 | `events.py`, `highlights.py`, `highlight_viewer.py` | Candidates and optional clips |
 | `api.py`, `jobs.py`, `result_queries.py` | Local service, queue, worker, indexed access |
@@ -267,11 +267,11 @@ GitHub contains committed code and reports. It does not contain everything neede
 
 Preserve the workspace if possible, especially `data/models/`, `data/backend/jobs/`, `data/upload-review/`, `data/soccertrack-reference/` and `data/published-football-results/`. Do not publish API tokens, `.env`, database files or source-hosting credentials. A source-only archive is convenient, but it does not replace the saved-data backup.
 
-The handoff package accompanying this guide includes a source snapshot with the unfinished speed code and a separate selected-data archive for the current broadcast experiments. The data archive is private/local material, not a request to add video to GitHub. It is not a full backup of every historical experiment, model or database.
+The handoff package accompanying this guide includes a source snapshot with the current speed code and a separate selected-data archive for the current broadcast experiments. The data archive is private/local material, not a request to add video to GitHub. It is not a full backup of every historical experiment, model or database.
 
 ## 12. Recommended next work
 
-1. Review the unfinished whole-window implementation and its assumptions. Finish exporter tests and browser verification before publishing its 33-sample table. Do not silently turn estimates into validated speeds.
+1. Confirm the deployment result for the completed 33-sample speed-table update. Next evaluate the steady-motion assumption and uncertainty against independent position references; do not silently turn estimates into validated speeds.
 2. Keep pitch recovery optional: its increased coverage did not improve the consistent speed-window count. Investigate foot-anchor and geometry error separately on consecutive frames.
 3. Add independent, carefully reviewed position/identity references for difficult sequences. The existing footage can support annotation work, but cannot by itself establish unknown true physical speed.
 4. Improve detector coverage and match-ball selection using fixed evaluation sets. Keep training/development frames separate from final evaluation. Avoid claiming progress from threshold tuning on the same few frames.

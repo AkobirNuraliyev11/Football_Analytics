@@ -31,20 +31,19 @@ Historical November 23/26 deadlines are past. Do not assume a new deadline.
 
 The cleaned hosted navigation is Match review / Players / Heatmaps / Speeds / Moments. The default map shows explicitly labeled camera-frame positions from observed boxes; optional pitch positions are sparse real samples. Manual moments are localStorage bookmarks, not detected events. Last completed Sites source checkout was `7cee63b`; do not confuse its source SHA with GitHub's main SHA.
 
-## Exact interrupted work
+## Latest completed work — November 30 follow-up
 
-We were working on pitch continuity and reliable speeds. The last turn created these unfinished local files/edits:
+The earlier interrupted speed update has now passed release checks and is being committed/published. Inspect Git history and the actual Sites deployment result for exact release IDs; do not assume publication success from a prepared build.
 
-- New `football_intelligence/motion_window.py`: constant-velocity least-squares fit to all observed positions in a window. Rejects when any sample falls outside its supplied localization disk. Conservative velocity-component bounds use all pairwise constraints, enclosing disks by axis-aligned squares.
-- New `football_intelligence/motion_review.py`: provenance-checked replay over experimental TelemetryEngine fragments; requires a complete continuous measurement window and mature identity; clears window history across missing/invalid fragments.
-- New `scripts/compare_motion_windows.py`: command-line wrapper.
-- New `tests/test_motion_window.py`: known motion, timestamp origin, endpoint jitter, interior jump rejection, bounds, zero speed, invalid/short inputs, camera-gap recovery and provenance mismatch tests.
-- Modified `scripts/export_hosted_results.py`: calls the new motion review on the exact saved website tracks/geometry and exports only accepted estimates, rather than all 58 previous samples.
-- Modified `web/results/app.js`: concise text says ranges assume steady movement and cover pixel uncertainty only.
+- `football_intelligence/motion_window.py`: fits constant velocity to all observed positions; rejects any sample outside its assumed localization disk. All pair constraints produce conservative component/range bounds under the steady-motion assumption.
+- `football_intelligence/motion_review.py`: provenance-checked replay over eligible continuous fragments; requires complete windows and mature identity; does not bridge invalid observations.
+- `scripts/compare_motion_windows.py`: replay command.
+- `scripts/export_hosted_results.py`: exports only accepted window estimates and verifies unique matching player/time in displayed frames.
+- `tests/test_motion_window.py`: synthetic motion/jitter, bounds, invalid data, camera gaps, identity/reference changes, and exporter mismatch/duplicate rejection.
+- `web/results/app.js`: concise explanation that ranges assume steady movement and cover pixel uncertainty only. Product design otherwise preserved.
+- `evaluations/motion-window-nov30.json`: exact baseline comparison, hashes and sample-level results.
 
-These changes were uncommitted when the handoff was requested. They are included in the local source handoff ZIP, but may not exist in a GitHub-only clone. The latest full Python suite on November 30 passed **270 tests**; duplicate macOS OpenCV/PyAV AVFoundation class warnings were emitted without test failure. Frontend/export/browser checks and publication for this change remain unfinished. No successful publication of the 33-sample update occurred. Do not claim it is already live.
-
-The source helper had been launched to open the Sites repository, but did not complete the content/package/deploy workflow. A stale session or credential may be gone/expired; inspect state and resume properly. Do not continue an old helper blindly.
+All **272 Python tests pass**. Browser checks confirmed player #3 filtering, a speed row seeking to 13.32 seconds, loaded video and no captured JS errors. Export contains 33 estimates. The React local-upload app was not changed. These changes improve screening of the saved experimental results, not validated physical speeds. The selected-data archive remains sufficient; refresh the source archive when continuing from a later commit.
 
 ### Latest measured outcomes
 
@@ -105,11 +104,11 @@ Read the evaluation history before trying previous-fit-first pitch seeds, denser
 
 ## Immediate next actions
 
-1. Inspect local Git/source/archive state and confirm the unfinished files above. Rerun targeted checks if code differs.
-2. Review the motion fitter mathematically and test no gap/identity/reference crossing. Its uncertainty assumptions must remain visible in data and concise UI labels.
-3. Finish exporter checks against the saved website inputs, verify every published speed row maps to the correct frame/player and accepted window, then verify player filtering and video seeking in the browser. Keep the existing product design.
-4. Commit/push a completed tested milestone. If publishing, use the existing private Site, exact pushed source/archive and current tool workflow. Report pending publication honestly; do not claim success before it is returned.
-5. Continue pitch/foot continuity work with bounded hypotheses and measured comparisons. Keep strict physical speeds withheld until evidence supports them. Explain specific remaining blockers instead of promising “all solved.”
+1. Inspect Git and Site state; verify the completed November 30 release's deployment result before claiming it is live. Preserve the existing Site and audience.
+2. Read `evaluations/motion-window-nov30.json` and the current guide. Do not redo completed exporter/browser checks unless inputs change or a defect appears.
+3. Investigate foot-anchor and pitch errors on consecutive frames, using fixed input hashes and independent position references where possible. The retained-refit experiment did not improve consistent speed output.
+4. Improve player/ball coverage with separate development/evaluation sequences. Preserve strict gates; do not populate charts by pretending estimates are validated.
+5. Commit tested milestones and keep the guide/prompt current. No new preview clip unless requested.
 
 ## Commands
 

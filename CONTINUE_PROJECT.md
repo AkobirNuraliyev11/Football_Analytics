@@ -1,18 +1,17 @@
 # Continuation prompt for ChatGPT Astra or another coding assistant
 
-## November 30 handoff — read first
+## November 30 release follow-up — read first
 
-Current overview: `docs/PROJECT_GUIDE_2026-11-30.md`.
-Copyable successor prompt: `docs/AI_HANDOFF_PROMPT_2026-11-30.md`.
-Last completed engineering commit is 7280831. New whole-window motion code,
-its tests and exporter/UI edits remain local and uncommitted; not deployed.
-The November 30 working-tree suite passes 270 tests. New screening retains
-33 of 58 conditional estimates; 25 fail whole-window consistency. Physical
-speed remains unvalidated. The retained-refit arm yields only 22 accepted
-of 51, so more pitch coverage was not promoted as a speed improvement.
-Selected source/data handoff archives are in ignored `data/handoff-2026-11-30/`.
-The source snapshot includes unfinished changes; GitHub documentation alone does not.
-
+Whole-window speed review is now implemented with exporter safeguards. Exact
+saved-video baseline: 58 old samples → 33 accepted, 25 inconsistent windows withheld.
+No independent physical speed accuracy claim. Tests: 272 pass. Browser: player
+filtering and 13.32s speed-to-video seek verified, video ready, no JS errors.
+See evaluations/motion-window-nov30.json, docs/PROJECT_GUIDE_2026-11-30.md and
+AI_HANDOFF_PROMPT_2026-11-30.md. The saved-results website update is prepared for
+existing private-Site publication; use the deployment response to confirm status.
+No detector/pitch default change, no new clip, no React-upload app change. Next:
+consecutive-frame foot/pitch references and ball/player coverage. Source backup
+in data/handoff-2026-11-30 is refreshed; selected data archive remains applicable.
 
 ## Tracking and pitch follow-up — November 25
 
