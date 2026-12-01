@@ -1,0 +1,86 @@
+{
+  "scope": "Replay of saved original calibration and person anchors; no independent boundary labels or accuracy claim",
+  "membership": {
+    "inside": 7585,
+    "outside": 200,
+    "boundary": 140,
+    "unknown": 563
+  },
+  "outside_previous_projection_states": {
+    "outside_calibrated_support": 200
+  },
+  "examples": [
+    {
+      "frame": 40,
+      "track": 28,
+      "old_role": "unknown",
+      "old_team": "unknown"
+    },
+    {
+      "frame": 48,
+      "track": 28,
+      "old_role": "unknown",
+      "old_team": "unknown"
+    },
+    {
+      "frame": 49,
+      "track": 28,
+      "old_role": "unknown",
+      "old_team": "unknown"
+    },
+    {
+      "frame": 60,
+      "track": 28,
+      "old_role": "unknown",
+      "old_team": "unknown"
+    },
+    {
+      "frame": 61,
+      "track": 28,
+      "old_role": "unknown",
+      "old_team": "unknown"
+    },
+    {
+      "frame": 62,
+      "track": 28,
+      "old_role": "unknown",
+      "old_team": "unknown"
+    },
+    {
+      "frame": 68,
+      "track": 28,
+      "old_role": "unknown",
+      "old_team": "unknown"
+    },
+    {
+      "frame": 92,
+      "track": 28,
+      "old_role": "unknown",
+      "old_team": "unknown"
+    },
+    {
+      "frame": 93,
+      "track": 28,
+      "old_role": "unknown",
+      "old_team": "unknown"
+    },
+    {
+      "frame": 94,
+      "track": 28,
+      "old_role": "unknown",
+      "old_team": "unknown"
+    },
+    {
+      "frame": 96,
+      "track": 28,
+      "old_role": "unknown",
+      "old_team": "unknown"
+    },
+    {
+      "frame": 97,
+      "track": 28,
+      "old_role": "unknown",
+      "old_team": "unknown"
+    }
+  ]
+}

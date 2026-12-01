@@ -191,6 +191,14 @@ class TeamRoleClassifier:
             if segment is not None:
                 state.continuity_segment=segment
             state.last_seen=timestamp_s
+            outside=(record.get('field_membership')=='outside'
+                     or record.get('projection_state')=='outside_pitch')
+            if outside:
+                self.bootstrap.pop(key,None)
+                state.team='unknown'
+                state.team_confidence=0.
+                state.team_last_evidence=None
+                state.pending_team,state.pending_count=None,0
             candidate=record.get("role_candidate","unknown")
             for role in state.role_scores:
                 state.role_scores[role]*=.85
@@ -202,7 +210,7 @@ class TeamRoleClassifier:
             role,_,_=self._role(state,record,feature)
             if (self.centers is None and feature is not None and role=="outfield"
                 and candidate=="outfield" and record.get("confirmed") and record["confidence"]>=.6
-                and record.get("projection_state")!="outside_pitch"):
+                and not outside):
                 if key in self.bootstrap:
                     old,count=self.bootstrap[key]
                     self.bootstrap[key]=(.8*old+.2*feature,count+1)
@@ -225,6 +233,7 @@ class TeamRoleClassifier:
                 enriched["classification_conflict"]=conflict
                 # A single conflicting referee/keeper candidate blocks team output immediately.
                 eligible=(role=="outfield" and record.get("role_candidate")=="outfield"
+                          and record.get('field_membership')!='outside'
                           and record.get("projection_state")!="outside_pitch")
                 if eligible and candidate!="unknown":
                     if state.pending_team!=candidate:
@@ -257,6 +266,16 @@ class TeamRoleClassifier:
             from .contextual_roles import kit_features
             output=self.contextual_roles.update(output,kit_features(rgb,records),
                 timestamp_s=timestamp_s,shot_id=shot_id)
+        for item in output:
+            if (item.get('field_membership')=='outside'
+                or item.get('projection_state')=='outside_pitch'):
+                item.update(team='unknown',team_confidence=0.,team_changed=False)
+                # Clothing alone must not turn sideline staff into officials.
+                if not (item.get('role')=='official'
+                        and item.get('role_candidate')=='official'
+                        and item.get('role_evidence')!='experimental_contextual_kit'):
+                    item.update(role='unknown',role_confidence=0.,
+                                classification_reason='outside_playing_area')
         return output
 
     def summary(self):

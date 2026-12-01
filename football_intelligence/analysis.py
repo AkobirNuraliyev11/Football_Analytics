@@ -61,6 +61,8 @@ def annotate(rgb, records, calibration, frame_index, shot_id):
     import cv2
     output = rgb.copy()
     for record in records:
+        if record.get('classification_reason') == 'outside_playing_area':
+            continue
         if record.get("ball_selection_state")=="alternative":
             continue
         box = record["bbox"]
@@ -169,6 +171,9 @@ def analyze_video(source: Path, output: Path, *, match_id: str, model_dir=Path("
                     anchor = box.foot_anchor if detection.kind == "person" else PixelPoint(
                         (box.x_min+box.x_max)/2,(box.y_min+box.y_max)/2)
                     position, projection_state = None, "calibration_unavailable"
+                    field_membership = (calibration.field_membership(anchor, **scope,
+                        width=metadata.width, height=metadata.height)
+                        if calibration and detection.kind == 'person' else 'unknown')
                     if detection.kind == "ball":
                         projection_state = "ball_depth_unknown"
                     elif calibration:
@@ -187,12 +192,14 @@ def analyze_video(source: Path, output: Path, *, match_id: str, model_dir=Path("
                         "role_candidate":detection.role.value,"team":"unknown","bbox":asdict(box),
                         "confidence":detection.confidence,"image_anchor":asdict(anchor),
                         "pitch_position_candidate":position,"projection_state":projection_state,
+                        "field_membership":field_membership,
                         "ground_contact_reliable":False,
                         "coordinate_reference_id":None,
                         "calibration_id":calibration.calibration_id if position else None})
                 records = classifier.update(frame.rgb,records,timestamp_s=frame.timestamp_s,shot_id=shot["shot_id"])
                 for item in records:
                     item["measurement_link_eligible"]=(item["confirmed"] and item["continuity_safe"]
+                        and item.get('field_membership') != 'outside'
                         and not item["classification_conflict"] and not item["team_changed"])
                 ball_selection = ball_selector.update(records,timestamp_s=frame.timestamp_s,shot_id=shot["shot_id"])
                 for item in records:

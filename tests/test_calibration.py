@@ -35,6 +35,27 @@ class CalibrationTests(unittest.TestCase):
         self.assertLess(cal.validation_rmse_m, 0.001)
         self.assertEqual(cal.validation_count, 1)
 
+    def test_field_membership_is_separate_from_measurement_support(self):
+        cal = fit_calibration(self.landmarks, **self.context)
+        for world, expected in [((52,34),'inside'),((52,-5),'outside'),
+                                ((52,-.2),'boundary')]:
+            pixel=PixelPoint(*map(float,transform(self.camera,[world])[0]))
+            self.assertEqual(cal.field_membership(pixel,**self.context),expected)
+            if expected=='outside':
+                with self.assertRaises(CalibrationError):
+                    self.project(cal,pixel)
+        self.assertEqual(cal.field_membership(pixel,**(self.context|{'frame_index':1})),'unknown')
+
+    def test_field_membership_abstains_at_clipped_anchor(self):
+        cal = fit_calibration(self.landmarks, **self.context)
+        self.assertEqual(cal.field_membership(PixelPoint(0,0),**self.context),'unknown')
+
+    def test_field_membership_abstains_across_horizon(self):
+        cal = fit_calibration(self.landmarks, **self.context)
+        # All support is below y=80, while the test anchor is above it.
+        cal = replace(cal, matrix=((1.,0.,0.),(0.,1.,0.),(0.,1.,-80.)))
+        self.assertEqual(cal.field_membership(PixelPoint(500,20),**self.context),'unknown')
+
     def test_ransac_rejects_bad_correspondence(self):
         wrong = Landmark("wrong", PixelPoint(500, 200), PitchPoint(2, 64))
         cal = fit_calibration(self.landmarks + [wrong], **self.context)

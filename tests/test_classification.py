@@ -13,7 +13,7 @@ class ClassificationTests(unittest.TestCase):
         self.time=-.04
         self.colors=[(210,30,30)]*4+[(210,210,210)]*4
 
-    def frame(self,colors=None,roles=None,shot=0,step=.04,points=None,segments=None):
+    def frame(self,colors=None,roles=None,shot=0,step=.04,points=None,segments=None,memberships=None):
         colors=colors or self.colors
         rgb=self.np.zeros((100,40*len(colors),3),dtype=self.np.uint8)
         records=[]
@@ -23,6 +23,8 @@ class ClassificationTests(unittest.TestCase):
                 "bbox":{"x_min":i*40,"y_min":0,"x_max":(i+1)*40,"y_max":100},
                 "role_candidate":roles[i] if roles else "outfield",
                 "pitch_position_candidate":points[i] if points else None})
+            if memberships is not None:
+                records[-1]['field_membership']=memberships[i]
             if segments is not None:
                 records[-1]['continuity_segment']=segments[i]
         self.time+=step
@@ -38,6 +40,32 @@ class ClassificationTests(unittest.TestCase):
         self.assertNotEqual(result[0]["team"],result[4]["team"])
         self.assertNotIn("unknown",{x["team"] for x in result})
         self.assertEqual(self.classifier.summary()["bootstrap_track_support"],[4,4])
+
+    def test_sideline_person_loses_team_and_cannot_reuse_old_vote(self):
+        self.warmup()
+        row=self.frame(memberships=['outside']+['inside']*7)[0]
+        self.assertEqual((row['team'],row['role']),('unknown','unknown'))
+        self.assertEqual(row['classification_reason'],'outside_playing_area')
+        self.assertNotIn(1,self.classifier.bootstrap)
+        self.assertEqual(self.frame(memberships=['inside']*8)[0]['team'],'unknown')
+
+    def test_sideline_people_cannot_initialize_teams(self):
+        for _ in range(15):
+            rows=self.frame(memberships=['outside']*8)
+        self.assertIsNone(self.classifier.centers)
+        self.assertEqual(self.classifier.bootstrap,{})
+        self.assertTrue(all(r['role']=='unknown' and r['team']=='unknown' for r in rows))
+
+    def test_sideline_official_is_retained_without_team(self):
+        for _ in range(10):
+            rows=self.frame(roles=['official']+['outfield']*7,
+                            memberships=['outside']+['inside']*7)
+        self.assertEqual((rows[0]['role'],rows[0]['team']),('official','unknown'))
+
+    def test_boundary_margin_does_not_exclude_players(self):
+        original=self.warmup()
+        rows=self.frame(memberships=['boundary']*8)
+        self.assertEqual([r['team'] for r in rows],[r['team'] for r in original])
 
     def test_identity_break_discards_prior_team_and_role_votes(self):
         for _ in range(10):old=self.frame(segments=[0]*8)

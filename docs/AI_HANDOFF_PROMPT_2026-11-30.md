@@ -1,5 +1,13 @@
 # Copy this prompt into the next coding AI
 
+## December 1, 2026 — sideline player eligibility
+
+Added `Calibration.field_membership` and integrated it before team classification in new `analyze-video` runs. It uses the current frame's accepted homography to test a foot-anchor uncertainty box against pitch boundaries, separately from strict metric projection. A 1 m boundary margin and 3 px anchor tolerance protect touchline cases. Wrong frame scope, clipped anchors and projective-horizon ambiguity return unknown. This extrapolation is a provisional spatial filter, not a validated segmentation mask or ground-contact measurement.
+
+Clearly outside people cannot learn or retain a team label; old team/bootstrap votes are cleared. Only detector-supported official consensus survives outside; similar clothing alone cannot promote sideline staff to officials. Outside non-officials remain in raw records for audit but are omitted from newly rendered annotated previews. Missing geometry still permits the existing image-only classification: this is a remaining gap, not a solved sideline filter for every frame. Measurement support and speed gates are unchanged.
+
+Saved original-calibration replay: 7,585 inside, 200 outside, 140 boundary and 563 unknown person observations. Every outside observation previously had `outside_calibrated_support`, explaining the bypass. These are observations, not unique people or verified false positives. See `evaluations/field-boundary-dec01.json`. Existing hosted demo assets were not regenerated or published in this change; the new behavior applies to new analyses. Next: visually label the rejected/boundary frames and validate moving-camera boundary accuracy before rebuilding the saved demo.
+
 ## December 1, 2026 — dashboard visual refresh
 
 The hosted saved-results viewer (`web/results/`) now uses charcoal and pitch-green surfaces, lime accents, navigation icons, a match overview banner, improved video/map cards and visual speed bars. Mobile navigation scrolls within its own row; tables remain horizontally scrollable. The separate React local application is unchanged.

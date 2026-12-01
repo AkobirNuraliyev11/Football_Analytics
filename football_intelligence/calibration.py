@@ -112,6 +112,52 @@ class Calibration:
     parent_id: str | None = None
     image_evidence: dict | None = None
 
+    def field_membership(self, point: PixelPoint, *, match_id: str, shot_id: int,
+                         frame_index: int, width: int, height: int,
+                         margin_m: float = 1.0, uncertainty_px: float = 3.0) -> str:
+        """Coarse current-frame eligibility, NOT a metric position or contact claim.
+
+        Unlike project(), this may extrapolate beyond the landmark hull. Only
+        reject when the entire anchor uncertainty box is beyond one pitch edge.
+        Near/across the projective horizon or without matching scope, abstain.
+        """
+        finite('margin_m', margin_m, minimum=0)
+        finite('uncertainty_px', uncertainty_px, minimum=0)
+        if (match_id, shot_id, frame_index, width, height) != (
+                self.match_id, self.shot_id, self.frame_index, self.width, self.height):
+            return 'unknown'
+        if not (uncertainty_px <= point.x < width-uncertainty_px
+                and uncertainty_px <= point.y < height-uncertainty_px):
+            return 'unknown'
+        _, np = dependencies()
+        support, _ = arrays([p for p in self.landmarks if p.name in self.inlier_names])
+        if len(support) < 4:
+            return 'unknown'
+        probes = np.array([[point.x+dx, point.y+dy]
+                           for dx in (-uncertainty_px, uncertainty_px)
+                           for dy in (-uncertainty_px, uncertainty_px)])
+        matrix = np.asarray(self.matrix, dtype=float)
+        denominators = np.column_stack([np.vstack([support, probes]),
+                                       np.ones(len(support)+len(probes))]) @ matrix[2]
+        # Homographies are scale invariant; compare with observed support scale.
+        scale = np.median(np.abs(denominators[:len(support)]))
+        if (not np.isfinite(denominators).all() or scale < 1e-10
+            or np.min(np.abs(denominators)) < .05*scale
+            or not (np.all(denominators > 0) or np.all(denominators < 0))):
+            return 'unknown'
+        try:
+            mapped = transform(matrix, probes)
+        except CalibrationError:
+            return 'unknown'
+        x, y = mapped[:, 0], mapped[:, 1]
+        if (np.all(x < -margin_m) or np.all(x > self.pitch.length_m+margin_m)
+            or np.all(y < -margin_m) or np.all(y > self.pitch.width_m+margin_m)):
+            return 'outside'
+        if (np.all(x >= 0) and np.all(x <= self.pitch.length_m)
+            and np.all(y >= 0) and np.all(y <= self.pitch.width_m)):
+            return 'inside'
+        return 'boundary'
+
     def project(self, point: PixelPoint, *, match_id: str, shot_id: int,
                 frame_index: int, width: int, height: int) -> PitchPoint:
         if (match_id, shot_id, frame_index, width, height) != (
