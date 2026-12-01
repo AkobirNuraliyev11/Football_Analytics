@@ -38,21 +38,21 @@ def export(destination):
         if p.is_file():shutil.copy2(p,out/p.name)
     assets=out/'assets';assets.mkdir(exist_ok=True)
     evidence=out/'evidence';evidence.mkdir(exist_ok=True)
-    root=ROOT/'data/upload-review';replay=root/'context-integrated-replay';geometry=root/'context-transport-measurements';maps=root/'published-position-maps'
+    root=ROOT/'data/upload-review';replay=root/'boundary-verified-replay';geometry=root/'boundary-verified-measurements';maps=root/'boundary-verified-maps'
     rows=[json.loads(l) for l in (replay/'tracks.jsonl').open()]
     radar=[json.loads(l) for l in (maps/'radar.jsonl').open()]
     occupancy=json.loads((maps/'occupancy.json').read_text());meta=json.loads((geometry/'manifest.json').read_text())
     source=ROOT/'data/backend/jobs/413e40e1-2318-4b13-90b2-331d2aab81fd/source.video'
     if hashlib.sha256(source.read_bytes()).hexdigest()!=meta['source_sha256']:raise ValueError('Video provenance mismatch')
     shutil.copy2(source,assets/'match.mp4')
-    keep=('track_id','source_track_id','kind','bbox','team','role','role_candidate','role_evidence','classification_reason','confidence','continuity_safe','continuity_segment','association_reason','confirmed')
-    frames=[dict(frame_index=r['frame_index'],timestamp_s=r['timestamp_s'],shot_id=r['shot_id'],detections=[{k:d[k] for k in keep if k in d} for d in r['detections']]) for r in rows]
+    keep=('track_id','source_track_id','kind','bbox','team','role','role_candidate','role_evidence','classification_reason','confidence','continuity_safe','continuity_segment','association_reason','confirmed','field_membership')
+    frames=[dict(frame_index=r['frame_index'],timestamp_s=r['timestamp_s'],shot_id=r['shot_id'],detections=[{k:d[k] for k in keep if k in d} for d in r['detections'] if d.get('classification_reason')!='outside_playing_area']) for r in rows]
     groups=[]
     for g in occupancy['groups']:
         filename='heatmap-'+g['id']+'.png';shutil.copy2(maps/filename,assets/filename)
         groups.append(dict(file='assets/'+filename,identity=g['identity'],observed_person_seconds=g['observed_person_seconds'],intervals=g['intervals']))
     counts=Counter();people=set()
-    for r in rows:
+    for r in frames:
         persons=[d for d in r['detections'] if d['kind']=='person'];balls=[d for d in r['detections'] if d['kind']=='ball']
         people.update(d['track_id'] for d in persons);counts['person_observations']+=len(persons);counts['ball_observations']+=len(balls)
         counts['frames_without_ball']+=not balls;counts['unsafe_person_observations']+=sum(not d.get('continuity_safe') for d in persons)

@@ -17,6 +17,7 @@ from .ingestion import write_manifest
 from .model_assets import sha256
 from .models import PixelPoint
 from .pitch_paint import paint_evidence
+from .field_boundary import FieldBoundaryTracker, checked_membership
 from .shots import ShotConfig, ShotDetector
 from .tracking import MultiObjectTracker
 from .telemetry import TelemetryEngine
@@ -127,6 +128,7 @@ def analyze_video(source: Path, output: Path, *, match_id: str, model_dir=Path("
         manifest["source_sha256"] = sha256(source)
         shots, tracker = ShotDetector(ShotConfig()), MultiObjectTracker()
         classifier = TeamRoleClassifier(pitch=pitch)
+        field_tracker = FieldBoundaryTracker()
         telemetry = TelemetryEngine(config)
         detection_quality = DetectionQuality()
         ball_selector = BallSelector()
@@ -162,6 +164,7 @@ def analyze_video(source: Path, output: Path, *, match_id: str, model_dir=Path("
                 if calibration:
                     manifest["frames_with_pitch_fit"] += 1
                     calibration_file.write(json.dumps(calibration.to_dict(),allow_nan=False)+"\n")
+                field_evidence = field_tracker.update(frame.rgb, calibration, timestamp_s=frame.timestamp_s, shot_id=shot["shot_id"],frame_index=frame.frame_index,match_id=match_id)
                 records = []
                 for track,confirmed in tracker.update(detector.detect(frame.rgb),frame.rgb,
                                                       timestamp_s=frame.timestamp_s,shot_id=shot["shot_id"]):
@@ -171,9 +174,9 @@ def analyze_video(source: Path, output: Path, *, match_id: str, model_dir=Path("
                     anchor = box.foot_anchor if detection.kind == "person" else PixelPoint(
                         (box.x_min+box.x_max)/2,(box.y_min+box.y_max)/2)
                     position, projection_state = None, "calibration_unavailable"
-                    field_membership = (calibration.field_membership(anchor, **scope,
+                    field_membership = (checked_membership(calibration, anchor, field_evidence, **scope,
                         width=metadata.width, height=metadata.height)
-                        if calibration and detection.kind == 'person' else 'unknown')
+                        if detection.kind == 'person' else 'unknown')
                     if detection.kind == "ball":
                         projection_state = "ball_depth_unknown"
                     elif calibration:
@@ -209,6 +212,7 @@ def analyze_video(source: Path, output: Path, *, match_id: str, model_dir=Path("
                 record = frame.timing_record() | shot | {"match_id":match_id,"detections":records,
                     "calibration_status":"fit_unvalidated" if calibration else "unavailable",
                     "calibration_reason":reason,"calibration_paint_evidence":paint_check,
+                    "field_boundary_evidence":field_evidence,
                     "detection_quality":detection_quality.update(records), "ball_selection":ball_selection}
                 measurement = telemetry.update(record)
                 telemetry_file.write(json.dumps(measurement,allow_nan=False)+"\n")

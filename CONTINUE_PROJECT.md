@@ -1,5 +1,15 @@
 # Continuation prompt for ChatGPT Astra or another coding assistant
 
+## December 1, 2026 — verified boundary follow-up
+
+This supersedes the initial homography-only exclusion below. Visual review found that frames 194–199 had a bad homography that would reject real players. Exclusion now requires current-image paint support for the specific pitch edge. A near-touchline tracker uses prior evidence only to search for a newly observed line, with frame/match/shot scope, gap resets and a touchline margin. No stale line is used as an exclusion mask. Recent detector-confirmed officials can retain their role for up to 0.5 seconds through mixed evidence; clothing alone cannot create that exception.
+
+On the 375-frame retained-box replay, 32 observations were boundary-flagged: all were visually reviewed. Fifteen sideline nonparticipant observations are hidden from the product (five previously had a team assignment), and 17 assistant-referee observations remain visible. No on-field player was removed among those reviewed observations. The six faulty-homography frames now cause zero exclusions. These are observation counts, not unique people, and the review is agent-generated development evidence, not independent ground truth. Only 38 frames have a currently supported near touchline; many unverified sideline detections remain possible.
+
+Boxes and identities were deliberately unchanged. Classification was replayed causally. Selected role score remains 82/96 and team score 64/64; existing 14 wrong-team official observations in that selected review remain unresolved. Geometry was reused only after exact source, frame, box, ID, kind and anchor checks; telemetry, events, radar and occupancy were rebuilt with the new labels. Radar data and all 33 speed estimates match the previous export. This does not improve or validate physical speed accuracy.
+
+Validation: 287 tests passed. Reproduction: `scripts/replay_field_boundary.py`, then `scripts/rebuild_boundary_results.py`, then `scripts/export_hosted_results.py DESTINATION`. Baseline inputs are `data/upload-review/context-integrated-replay` and `context-transport-measurements`; new artifacts are `boundary-verified-replay`, `boundary-verified-measurements`, and `boundary-verified-maps`. No new video was generated. Visual-review labels and limitations are in `evaluations/field-boundary-visual-dec01.json`. Next priorities: broader boundary coverage on held-out footage, independent annotation, and the remaining official/team confusion. Do not describe the sideline problem as fully solved.
+
 ## December 1, 2026 — sideline player eligibility
 
 Added `Calibration.field_membership` and integrated it before team classification in new `analyze-video` runs. It uses the current frame's accepted homography to test a foot-anchor uncertainty box against pitch boundaries, separately from strict metric projection. A 1 m boundary margin and 3 px anchor tolerance protect touchline cases. Wrong frame scope, clipped anchors and projective-horizon ambiguity return unknown. This extrapolation is a provisional spatial filter, not a validated segmentation mask or ground-contact measurement.

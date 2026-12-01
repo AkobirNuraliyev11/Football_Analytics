@@ -62,6 +62,16 @@ class ClassificationTests(unittest.TestCase):
                             memberships=['outside']+['inside']*7)
         self.assertEqual((rows[0]['role'],rows[0]['team']),('official','unknown'))
 
+    def test_recent_official_stays_visible_when_current_role_is_uncertain(self):
+        for _ in range(10):
+            self.frame(roles=['official']+['outfield']*7,memberships=['outside']+['inside']*7)
+        for _ in range(4):
+            row=self.frame(memberships=['outside']+['inside']*7)[0]
+        self.assertEqual(row['team'],'unknown')
+        self.assertNotEqual(row['classification_reason'],'outside_playing_area')
+        for _ in range(20):row=self.frame(memberships=['outside']+['inside']*7)[0]
+        self.assertEqual(row['classification_reason'],'outside_playing_area')
+
     def test_boundary_margin_does_not_exclude_players(self):
         original=self.warmup()
         rows=self.frame(memberships=['boundary']*8)

@@ -65,8 +65,8 @@ class ContextualRoles:
             item=dict(r);key=(r['track_id'],r.get('continuity_segment'));feature=features.get(r['track_id'])
             supported=False;score=0.
             if (ready and feature is not None and r['confidence']>=.5
-                and r.get('field_membership')!='outside'
-                and r.get('projection_state')!='outside_pitch'
+                and (r.get('recent_detector_official') is True or
+                     (r.get('field_membership')!='outside' and r.get('projection_state')!='outside_pitch'))
                 and r.get('confirmed') is True and r.get('continuity_safe') is True
                 and r.get('role')!='goalkeeper' and r.get('role_candidate')!='goalkeeper'):
                 official=min(groups['official'],key=lambda c:np.linalg.norm(c-feature))

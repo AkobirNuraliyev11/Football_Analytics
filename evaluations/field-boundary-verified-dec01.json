@@ -1,0 +1,63 @@
+{
+  "frames": 375,
+  "source_sha256": "386ddffcb89b0f1d64d0210268b77da92ecb98758962a1ce08575c07bed01609",
+  "source_tracks_sha256": "13a8f1c381a077211d1f7a34b47e142318f0adf5a30aa6a81a02da5637903f1a",
+  "source_calibrations_sha256": "ad82ac1b0ad8bd9620f7f25d2839dd82619b3839e8e257b810902e0eb359b4da",
+  "raw_membership": {
+    "inside": 7585,
+    "outside": 199,
+    "boundary": 140,
+    "unknown": 563
+  },
+  "checked_membership": {
+    "inside": 7581,
+    "unknown": 747,
+    "boundary": 127,
+    "outside": 32
+  },
+  "changed_labels": {
+    "team": 19,
+    "role": 9
+  },
+  "scope": "Fixed boxes and identities, current-image boundary check, causal reclassification. No detector or identity accuracy claim.",
+  "classifier": {
+    "status": "ready",
+    "config": {
+      "min_bootstrap_tracks": 8,
+      "min_cluster_tracks": 3,
+      "min_samples": 3,
+      "min_cluster_separation": 0.04,
+      "max_color_distance": 0.22,
+      "min_color_margin": 0.06,
+      "switch_duration_s": 0.8,
+      "stale_after_s": 2.0,
+      "contextual_roles": true
+    },
+    "features": "median_normalized_rgb",
+    "team_centers": [
+      [
+        0.42333504901856717,
+        0.29917378586534116,
+        0.2788555877734529
+      ],
+      [
+        0.3001103553248749,
+        0.3349905038564145,
+        0.37077059165241744
+      ]
+    ],
+    "team_color_radii": [
+      0.09189419739775379,
+      0.09470792432624377
+    ],
+    "bootstrap_track_support": [
+      11,
+      11
+    ],
+    "labels": "arbitrary persistent A/B; not team names or attacking direction",
+    "contextual_role_scope": "Experimental kit consensus from detector-supported officials; not verified roles",
+    "confidence": "heuristic quality scores, not calibrated probabilities"
+  },
+  "visual_review": "evaluations/field-boundary-visual-dec01.json",
+  "tests_passed": 287
+}

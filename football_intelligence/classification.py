@@ -57,6 +57,8 @@ class TrackClassification:
     role_scores: dict = field(default_factory=dict)
     samples: int = 0
     role_last_evidence: float | None = None
+    official_last_confirmed: float | None = None
+    official_last_confidence: float = 0.0
     team: str = "unknown"
     team_confidence: float = 0.0
     team_last_evidence: float | None = None
@@ -191,8 +193,8 @@ class TeamRoleClassifier:
             if segment is not None:
                 state.continuity_segment=segment
             state.last_seen=timestamp_s
-            outside=(record.get('field_membership')=='outside'
-                     or record.get('projection_state')=='outside_pitch')
+            outside=(record.get('field_membership')=='outside' if 'field_membership' in record
+                     else record.get('projection_state')=='outside_pitch')
             if outside:
                 self.bootstrap.pop(key,None)
                 state.team='unknown'
@@ -228,13 +230,18 @@ class TeamRoleClassifier:
                 state=self.states[record["track_id"]]
                 feature=features[record["track_id"]]
                 role,role_score,reason=self._role(state,record,feature)
+                if role=="official":
+                    state.official_last_confirmed=timestamp_s
+                    state.official_last_confidence=role_score
+                enriched["recent_detector_official"]=(state.official_last_confirmed is not None
+                    and timestamp_s-state.official_last_confirmed<=.5+1e-9)
                 candidate,score=self._color(feature)
                 conflict=state.team!="unknown" and candidate!="unknown" and candidate!=state.team
                 enriched["classification_conflict"]=conflict
                 # A single conflicting referee/keeper candidate blocks team output immediately.
                 eligible=(role=="outfield" and record.get("role_candidate")=="outfield"
-                          and record.get('field_membership')!='outside'
-                          and record.get("projection_state")!="outside_pitch")
+                          and (record.get('field_membership')!='outside' if 'field_membership' in record
+                               else record.get('projection_state')!='outside_pitch'))
                 if eligible and candidate!="unknown":
                     if state.pending_team!=candidate:
                         state.pending_team,state.pending_since,state.pending_count=candidate,timestamp_s,1
@@ -267,15 +274,20 @@ class TeamRoleClassifier:
             output=self.contextual_roles.update(output,kit_features(rgb,records),
                 timestamp_s=timestamp_s,shot_id=shot_id)
         for item in output:
-            if (item.get('field_membership')=='outside'
-                or item.get('projection_state')=='outside_pitch'):
+            if (item.get('field_membership')=='outside' if 'field_membership' in item
+                else item.get('projection_state')=='outside_pitch'):
                 item.update(team='unknown',team_confidence=0.,team_changed=False)
                 # Clothing alone must not turn sideline staff into officials.
                 if not (item.get('role')=='official'
-                        and item.get('role_candidate')=='official'
                         and item.get('role_evidence')!='experimental_contextual_kit'):
-                    item.update(role='unknown',role_confidence=0.,
-                                classification_reason='outside_playing_area')
+                    last=self.states[item['track_id']].official_last_confirmed
+                    recent=last is not None and timestamp_s-last<=.5+1e-9
+                    if recent:
+                        item.update(role='official',
+                            role_confidence=self.states[item['track_id']].official_last_confidence*math.exp(-(timestamp_s-last)),
+                            classification_reason='recent_detector_official',role_evidence='recent_detector_official')
+                    else:
+                        item.update(role='unknown',role_confidence=0.,classification_reason='outside_playing_area')
         return output
 
     def summary(self):
