@@ -1,5 +1,11 @@
 # Continuation prompt for ChatGPT Astra or another coding assistant
 
+## December 1, 2026 — dashboard visual refresh
+
+The hosted saved-results viewer (`web/results/`) now uses charcoal and pitch-green surfaces, lime accents, navigation icons, a match overview banner, improved video/map cards and visual speed bars. Mobile navigation scrolls within its own row; tables remain horizontally scrollable. The separate React local application is unchanged.
+
+This is a presentation update: saved tracking, pitch positions and the 33 conditional speed estimates are unchanged. Estimated labels and partial-coverage states remain. Desktop and 390-pixel mobile layouts were inspected; the mobile document has no horizontal overflow. Player #3 filtering, seeking to 13.32 seconds and selecting the pitch map passed browser checks. JavaScript syntax was checked. No new model evaluation or video was generated.
+
 ## November 30 release follow-up — read first
 
 Whole-window speed review is now implemented with exporter safeguards. Exact
