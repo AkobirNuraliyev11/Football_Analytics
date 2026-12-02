@@ -1,5 +1,13 @@
 # Continuation prompt for ChatGPT Astra or another coding assistant
 
+## December 2, 2026 — fragmented touchline improvement
+
+Short paint segments can now propose a near touchline (12% image width rather than 35%). The final acceptance checks are unchanged: at least 65% current-image paint support, support in all four spatial bins, bounded seed proximity, current-frame scope and reset rules. This improves candidate discovery without accepting isolated short markings. Detector-proposed sideline officials whose role is still uncertain remain visible with unknown role/team (`sideline_official_candidate`); this does not certify them as officials.
+
+Same 375-frame replay: supported near-touchline frames increased 38 → 94; hidden nonparticipant observations increased 15 → 38. Agent visual review covered all 94 boundary-flagged crops. No reviewed on-field players or assistant-referee observations were hidden. Three uncertain official candidates remain visible. The known faulty-homography sequence (194–199) still produces zero exclusions. Selected classification scores remain role 82/96 and team 64/64; the existing official/team errors remain. All 33 speed estimates and radar data are unchanged after rebuilding analytics. These results are development-clip evidence, not independent accuracy or complete sideline recall.
+
+Validation: all 290 tests passed, including fragmented paint, isolated markings, and uncertain official retention. New artifacts: `data/upload-review/boundary-dec02`, `boundary-dec02-measurements`, `boundary-dec02-maps`. `scripts/rebuild_boundary_results.py` and the hosted exporter now select this release. Reproduction uses `scripts/replay_field_boundary.py` with the original completed analysis and context-integrated retained tracks, followed by rebuild and export. `evaluations/field-boundary-dec02.json` records the before/after comparison and reviewed exclusions. No new video generated. Remaining priority: faint/occluded boundaries in the other 281 frames and held-out validation; do not interpolate an old boundary without fresh evidence.
+
 ## December 1, 2026 — verified boundary follow-up
 
 This supersedes the initial homography-only exclusion below. Visual review found that frames 194–199 had a bad homography that would reject real players. Exclusion now requires current-image paint support for the specific pitch edge. A near-touchline tracker uses prior evidence only to search for a newly observed line, with frame/match/shot scope, gap resets and a touchline margin. No stale line is used as an exclusion mask. Recent detector-confirmed officials can retain their role for up to 0.5 seconds through mixed evidence; clothing alone cannot create that exception.

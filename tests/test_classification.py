@@ -199,4 +199,10 @@ class ClassificationTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.frame(step=0)
 
 
+
+    def test_sideline_official_candidate_is_visible_without_forced_role_or_team(self):
+        row=self.frame(roles=['official']+['outfield']*7,memberships=['outside']+['inside']*7)[0]
+        self.assertEqual((row['team'],row['role']),('unknown','unknown'))
+        self.assertEqual(row['classification_reason'],'sideline_official_candidate')
+
 if __name__=="__main__": unittest.main()

@@ -69,3 +69,21 @@ class FieldBoundaryTests(unittest.TestCase):
         tracker=FieldBoundaryTracker()
         evidence=tracker.update(self.rgb,self.cal,timestamp_s=0,shot_id=0,frame_index=0,match_id='field')
         self.assertEqual(checked_membership(None,PixelPoint(320,440),evidence,**(self.scope|{'frame_index':1})),'unknown')
+
+    def test_fragmented_touchline_can_propose_a_globally_supported_line(self):
+        import cv2
+        from football_intelligence.field_boundary import FieldBoundaryTracker
+        self.rgb[:]=(35,110,35)
+        for x in (0,160,320,480):
+            cv2.line(self.rgb,(x,400),(x+115,400),(245,245,245),2)
+        evidence=FieldBoundaryTracker().update(self.rgb,self.cal,timestamp_s=0,shot_id=0,frame_index=0,match_id='field')
+        self.assertIn('near_touchline',evidence)
+        self.assertGreaterEqual(evidence['near_touchline']['paint_fraction'],.65)
+
+    def test_short_isolated_marking_does_not_become_a_touchline(self):
+        import cv2
+        from football_intelligence.field_boundary import FieldBoundaryTracker
+        self.rgb[:]=(35,110,35)
+        cv2.line(self.rgb,(260,400),(380,400),(245,245,245),2)
+        evidence=FieldBoundaryTracker().update(self.rgb,self.cal,timestamp_s=0,shot_id=0,frame_index=0,match_id='field')
+        self.assertNotIn('near_touchline',evidence)

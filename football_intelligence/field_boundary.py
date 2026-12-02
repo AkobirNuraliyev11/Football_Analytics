@@ -125,13 +125,15 @@ class FieldBoundaryTracker:
         self.previous=None
         if not seeds:return evidence
         mask=paint_mask(rgb)
-        lines=cv2.HoughLinesP(mask.astype(np.uint8)*255,1,np.pi/1800,threshold=max(60,w//12),
-                              minLineLength=w*.35,maxLineGap=w*.04)
+        # Short paint segments may propose a line; the unchanged whole-width
+        # support check below still decides whether it is safe to use.
+        lines=cv2.HoughLinesP(mask.astype(np.uint8)*255,1,np.pi/1800,threshold=max(40,w//20),
+                              minLineLength=w*.12,maxLineGap=w*.04)
         if lines is None:return evidence
         distance=cv2.distanceTransform((~mask).astype(np.uint8),cv2.DIST_L2,3)
         candidates=[]
         for x1,y1,x2,y2 in lines.reshape(-1,4):
-            if abs(x2-x1)<w*.35:continue
+            if abs(x2-x1)<w*.12:continue
             m=float((y2-y1)/(x2-x1));b=float(y1-m*x1)
             if not any(abs(m-sm)<=.08 and abs((m-sm)*w/2+b-sb)<=radius for sm,sb,radius in seeds):continue
             xs=np.arange(w);ys=np.rint(m*xs+b).astype(int);valid=(ys>=0)&(ys<h)

@@ -38,7 +38,7 @@ def export(destination):
         if p.is_file():shutil.copy2(p,out/p.name)
     assets=out/'assets';assets.mkdir(exist_ok=True)
     evidence=out/'evidence';evidence.mkdir(exist_ok=True)
-    root=ROOT/'data/upload-review';replay=root/'boundary-verified-replay';geometry=root/'boundary-verified-measurements';maps=root/'boundary-verified-maps'
+    root=ROOT/'data/upload-review';replay=root/'boundary-dec02';geometry=root/'boundary-dec02-measurements';maps=root/'boundary-dec02-maps'
     rows=[json.loads(l) for l in (replay/'tracks.jsonl').open()]
     radar=[json.loads(l) for l in (maps/'radar.jsonl').open()]
     occupancy=json.loads((maps/'occupancy.json').read_text());meta=json.loads((geometry/'manifest.json').read_text())

@@ -287,7 +287,9 @@ class TeamRoleClassifier:
                             role_confidence=self.states[item['track_id']].official_last_confidence*math.exp(-(timestamp_s-last)),
                             classification_reason='recent_detector_official',role_evidence='recent_detector_official')
                     else:
-                        item.update(role='unknown',role_confidence=0.,classification_reason='outside_playing_area')
+                        item.update(role='unknown',role_confidence=0.,
+                            classification_reason='sideline_official_candidate'
+                            if item.get('role_candidate')=='official' else 'outside_playing_area')
         return output
 
     def summary(self):

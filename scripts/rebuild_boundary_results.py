@@ -12,8 +12,8 @@ from build_events import build_events
 
 
 def rebuild(root):
-    base=root/'context-integrated-replay';target=root/'boundary-verified-replay'
-    old_geometry=root/'context-transport-measurements';geometry=root/'boundary-verified-measurements'
+    base=root/'context-integrated-replay';target=root/'boundary-dec02'
+    old_geometry=root/'context-transport-measurements';geometry=root/'boundary-dec02-measurements'
     manifest=json.loads((old_geometry/'manifest.json').read_text())
     review=json.loads((target/'review.json').read_text())
     if manifest['status']!='completed' or manifest['tracks_sha256']!=sha256(base/'tracks.jsonl'):
@@ -53,7 +53,7 @@ def rebuild(root):
         geometry_reuse={'method':'Exact frame, identity, kind, box and anchor match; recomputed labels and telemetry',
             'source_quality_sha256':sha256(old_geometry/'quality.jsonl'),'source_manifest_sha256':sha256(old_geometry/'manifest.json')})
     (geometry/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
-    build_tactics(target/'tracks.jsonl',root/'boundary-verified-maps',review=geometry,separate_identity_maturity=True,position_only=True,write_preview=False)
+    build_tactics(target/'tracks.jsonl',root/'boundary-dec02-maps',review=geometry,separate_identity_maturity=True,position_only=True,write_preview=False)
     build_events(target/'tracks.jsonl',target/'events.json')
     refs=root/'kit-sequence-references.json'
     with (target/'tracks.jsonl').open() as f:
