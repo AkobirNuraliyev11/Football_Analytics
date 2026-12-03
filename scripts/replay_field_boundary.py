@@ -35,7 +35,7 @@ def replay(source,analysis,tracks,output,boundary_cache=None):
             row=json.loads(line)
             if row['frame_index']!=frame.frame_index or abs(row['timestamp_s']-frame.timestamp_s)>1e-6:
                 raise ValueError('Frame timing differs')
-            cal=cals.get(frame.frame_index);evidence=(cached[frame.frame_index] if cached else boundary.update(frame.rgb,cal,timestamp_s=frame.timestamp_s,shot_id=row["shot_id"],frame_index=frame.frame_index,match_id=row["match_id"]));records=[];excluded=[];raw_out=[]
+            cal=cals.get(frame.frame_index);evidence=(cached[frame.frame_index] if cached else boundary.update(frame.rgb,cal,timestamp_s=frame.timestamp_s,shot_id=row["shot_id"],frame_index=frame.frame_index,match_id=row["match_id"],detections=row["detections"]));records=[];excluded=[];raw_out=[]
             scope=dict(match_id=row['match_id'],shot_id=row['shot_id'],frame_index=frame.frame_index,width=frame.rgb.shape[1],height=frame.rgb.shape[0])
             for d in row['detections']:
                 item=dict(d);item.pop('telemetry',None)

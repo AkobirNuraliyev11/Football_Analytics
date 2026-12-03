@@ -1,5 +1,15 @@
 # Football Analytics: complete project guide
 
+## December 2, 2026 — faint paint and partial occlusion
+
+Validation completed December 3: all 293 tests passed, including faint paint, partial occlusion and fully hidden-line rejection.
+
+Boundary-only paint detection now recognizes dim neutral ridges with local contrast and nearby grass. The existing metric calibration paint mask is unchanged. Person boxes are masked out before line proposals and support scoring, so shirts cannot supply line evidence and occluded pixels do not count as absent paint. Acceptance still requires at least 60% of the image width to be visible, usable support in all four spatial bins and 65% paint support over visible samples. Completely hidden lines remain unknown; no stale mask or unsupported camera-motion extrapolation is used.
+
+On the same 375-frame clip, supported near-touchline frames increased 94 → 104 and hidden staff observations 38 → 48. All 112 boundary-flagged crops were visually reviewed by the agent; none of the reviewed on-field players or assistant-referee observations is hidden. Frames 194–199 still cause zero exclusions. The selected role/team scores remain 82/96 and 64/64, and the radar and all 33 speed estimates are unchanged. This is development-video evidence, not held-out accuracy. There are still 271 frames without an accepted near touchline.
+
+Reproduction now uses `data/upload-review/boundary-faint-trial`, `boundary-faint-trial-measurements` and `boundary-faint-trial-maps`. Export and rebuild scripts select those artifacts. `scripts/review_boundary_crops.py` creates reproducible contact sheets and an indexed, source-hashed review manifest without generating video. Results and reviewed exclusion boxes are in `evaluations/field-boundary-faint-dec02.json`. The next step is independent footage/annotations and a separately evaluated camera-motion model for fully occluded intervals; do not claim that fully hidden boundaries are solved.
+
 ## December 2, 2026 — fragmented touchline improvement
 
 Short paint segments can now propose a near touchline (12% image width rather than 35%). The final acceptance checks are unchanged: at least 65% current-image paint support, support in all four spatial bins, bounded seed proximity, current-frame scope and reset rules. This improves candidate discovery without accepting isolated short markings. Detector-proposed sideline officials whose role is still uncertain remain visible with unknown role/team (`sideline_official_candidate`); this does not certify them as officials.

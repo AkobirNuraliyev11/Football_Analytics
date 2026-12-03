@@ -164,10 +164,13 @@ def analyze_video(source: Path, output: Path, *, match_id: str, model_dir=Path("
                 if calibration:
                     manifest["frames_with_pitch_fit"] += 1
                     calibration_file.write(json.dumps(calibration.to_dict(),allow_nan=False)+"\n")
-                field_evidence = field_tracker.update(frame.rgb, calibration, timestamp_s=frame.timestamp_s, shot_id=shot["shot_id"],frame_index=frame.frame_index,match_id=match_id)
+                tracked = list(tracker.update(detector.detect(frame.rgb),frame.rgb,
+                    timestamp_s=frame.timestamp_s,shot_id=shot["shot_id"]))
+                field_evidence = field_tracker.update(frame.rgb, calibration, timestamp_s=frame.timestamp_s,
+                    shot_id=shot["shot_id"],frame_index=frame.frame_index,match_id=match_id,
+                    detections=[{"kind":t.detection.kind,"bbox":asdict(t.detection.bbox)} for t,_ in tracked])
                 records = []
-                for track,confirmed in tracker.update(detector.detect(frame.rgb),frame.rgb,
-                                                      timestamp_s=frame.timestamp_s,shot_id=shot["shot_id"]):
+                for track,confirmed in tracked:
                     detection = track.detection
                     box = detection.bbox
                     # The ball center is an image anchor only; never ground-project an airborne ball.

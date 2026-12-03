@@ -87,3 +87,35 @@ class FieldBoundaryTests(unittest.TestCase):
         cv2.line(self.rgb,(260,400),(380,400),(245,245,245),2)
         evidence=FieldBoundaryTracker().update(self.rgb,self.cal,timestamp_s=0,shot_id=0,frame_index=0,match_id='field')
         self.assertNotIn('near_touchline',evidence)
+
+    def test_dim_neutral_paint_is_recovered_without_metric_mask_change(self):
+        import cv2
+        from football_intelligence.field_boundary import FieldBoundaryTracker
+        from football_intelligence.pitch_paint import paint_mask
+        self.rgb[:]=(25,70,25)
+        cv2.line(self.rgb,(0,400),(639,400),(85,85,85),2)
+        self.assertFalse(paint_mask(self.rgb)[400].any())
+        evidence=FieldBoundaryTracker().update(self.rgb,self.cal,timestamp_s=0,shot_id=0,frame_index=0,match_id='field')
+        self.assertIn('near_touchline',evidence)
+
+    def test_partial_person_occlusion_requires_distributed_visible_paint(self):
+        import cv2
+        from football_intelligence.field_boundary import FieldBoundaryTracker
+        self.rgb[:]=(35,110,35)
+        cv2.line(self.rgb,(0,400),(639,400),(245,245,245),2)
+        people=[]
+        for x in (50,210,370,530):
+            cv2.rectangle(self.rgb,(x,380),(x+50,420),(15,15,15),-1)
+            people.append({'kind':'person','bbox':dict(x_min=x,y_min=380,x_max=x+50,y_max=420)})
+        evidence=FieldBoundaryTracker().update(self.rgb,self.cal,timestamp_s=0,shot_id=0,frame_index=0,match_id='field',detections=people)
+        self.assertIn('near_touchline',evidence)
+        self.assertGreaterEqual(evidence['near_touchline']['visible_fraction'],.6)
+        all_hidden=[{'kind':'person','bbox':dict(x_min=0,y_min=380,x_max=640,y_max=420)}]
+        evidence=FieldBoundaryTracker().update(self.rgb,self.cal,timestamp_s=0,shot_id=0,frame_index=0,match_id='field',detections=all_hidden)
+        self.assertNotIn('near_touchline',evidence)
+
+    def test_dull_green_turf_without_paint_does_not_pass(self):
+        from football_intelligence.field_boundary import FieldBoundaryTracker
+        self.rgb[:]=(60,90,60)
+        evidence=FieldBoundaryTracker().update(self.rgb,self.cal,timestamp_s=0,shot_id=0,frame_index=0,match_id='field')
+        self.assertNotIn('near_touchline',evidence)

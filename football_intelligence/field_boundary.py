@@ -87,6 +87,21 @@ def checked_membership(calibration, anchor, evidence, **scope):
     return 'outside' if any(tests[k] for k in supported if k in tests) else 'unknown'
 
 
+def boundary_paint_mask(rgb):
+    """Boundary-only faint ridges; does not loosen metric calibration screens."""
+    import cv2
+    import numpy as np
+    colors=rgb.astype(np.float32);w=rgb.shape[1]
+    grass=((colors[:,:,1]>1.1*colors[:,:,0])&(colors[:,:,1]>1.1*colors[:,:,2])).astype(np.uint8)
+    radius=max(3,round(w/320))
+    nearby=cv2.dilate(grass,np.ones((2*radius+1,2*radius+1),np.uint8))>0
+    gray=cv2.cvtColor(rgb,cv2.COLOR_RGB2GRAY)
+    ridge=cv2.morphologyEx(gray,cv2.MORPH_TOPHAT,
+        cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*radius+1,2*radius+1)))
+    faint=(colors.min(2)>60)&(colors.max(2)-colors.min(2)<.22*colors.max(2))&(ridge>10)&nearby
+    return paint_mask(rgb)|faint
+
+
 class FieldBoundaryTracker:
     """Track a near touchline only when white paint is observed in this frame.
 
@@ -100,7 +115,7 @@ class FieldBoundaryTracker:
         self.frame=None
         self.match=None
 
-    def update(self,rgb,calibration,*,timestamp_s,shot_id,frame_index,match_id):
+    def update(self,rgb,calibration,*,timestamp_s,shot_id,frame_index,match_id,detections=()):
         import cv2
         import numpy as np
         if self.time is not None and timestamp_s<=self.time:
@@ -124,7 +139,14 @@ class FieldBoundaryTracker:
             except (CalibrationError,np.linalg.LinAlgError):pass
         self.previous=None
         if not seeds:return evidence
-        mask=paint_mask(rgb)
+        mask=boundary_paint_mask(rgb)
+        occluded=np.zeros((h,w),dtype=bool)
+        for item in detections:
+            if item.get('kind')!='person':continue
+            box=item['bbox']
+            x1,y1,x2,y2=[int(box[k]) for k in ('x_min','y_min','x_max','y_max')]
+            occluded[max(0,y1-3):min(h,y2+4),max(0,x1-3):min(w,x2+4)]=True
+        mask[occluded]=False
         # Short paint segments may propose a line; the unchanged whole-width
         # support check below still decides whether it is safe to use.
         lines=cv2.HoughLinesP(mask.astype(np.uint8)*255,1,np.pi/1800,threshold=max(40,w//20),
@@ -138,12 +160,19 @@ class FieldBoundaryTracker:
             if not any(abs(m-sm)<=.08 and abs((m-sm)*w/2+b-sb)<=radius for sm,sb,radius in seeds):continue
             xs=np.arange(w);ys=np.rint(m*xs+b).astype(int);valid=(ys>=0)&(ys<h)
             if valid.mean()<.8:continue
-            hits=distance[ys[valid],xs[valid]]<=max(2.,w/426.)
-            if hits.mean()<.65 or any(part.mean()<.4 for part in np.array_split(hits,4)):continue
-            candidates.append((float(hits.mean()),m,b))
+            visible=valid.copy()
+            visible[valid]&=~occluded[ys[valid],xs[valid]]
+            if visible.mean()<.6:continue
+            hits=np.zeros(w,dtype=bool)
+            hits[visible]=distance[ys[visible],xs[visible]]<=max(2.,w/426.)
+            bins=np.array_split(np.arange(w),4)
+            if (hits[visible].mean()<.65 or any(visible[part].mean()<.4 or
+                hits[part][visible[part]].mean()<.4 for part in bins)):continue
+            candidates.append((float(hits[visible].mean()),m,b,float(visible.mean())))
         if candidates:
-            score,m,b=max(candidates)
+            score,m,b,visible_fraction=max(candidates)
             self.previous=(m,b)
             evidence['near_touchline']={'slope':m,'intercept':b,'paint_fraction':score,
-                                       'margin_px':max(8.,h*.012),'current_frame':True}
+                                       'margin_px':max(8.,h*.012),'current_frame':True,
+                                       'visible_fraction':visible_fraction,'paint_method':'faint_ridges_person_masked'}
         return evidence
